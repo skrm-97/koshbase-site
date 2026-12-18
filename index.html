@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Koshbase: the open-source backend, hosted in India</title>
+  <meta name="description"
+    content="Koshbase is an open-source backend for Flutter and web apps: Postgres database, auth, instant APIs, realtime and storage. Hosted in India, billed in rupees. Join the waitlist.">
+  <meta property="og:title" content="Koshbase: the open-source backend, hosted in India">
+  <meta property="og:description"
+    content="Postgres, auth, instant APIs, realtime and storage for your apps. Data stays in India. Billed in rupees.">
+  <meta property="og:url" content="https://koshbase.com">
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23141a3a'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h14' stroke='%23f2a93b' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --ink: #141a3a;
+      --ink-2: #3b4266;
+      --muted: #6b7194;
+      --line: #e4e6f0;
+      --bg: #fbfaf7;
+      --card: #ffffff;
+      --gold: #f2a93b;
+      --gold-deep: #b8731a;
+      --gold-soft: #fdf1dd;
+      --navy: #141a3a;
+      --radius: 14px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(251, 250, 247, .92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 19px;
+      text-decoration: none;
+      letter-spacing: -.01em;
+    }
+
+    .mark {
+      width: 30px;
+      height: 30px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 15px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-2);
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 10px;
+      border: 0;
+      font: inherit;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform .08s ease, background .15s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-dark {
+      background: var(--navy);
+      color: #fff !important;
+    }
+
+    .btn-dark:hover {
+      background: #232b5c;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: var(--navy);
+    }
+
+    .btn-gold:hover {
+      background: #f5b553;
+    }
+
+    .hero {
+      padding: 88px 0 64px;
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 56px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold-deep);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold-deep);
+    }
+
+    h1 {
+      font-size: clamp(36px, 5.2vw, 58px);
+      line-height: 1.05;
+      letter-spacing: -.03em;
+      margin: 18px 0 18px;
+    }
+
+    h1 em {
+      font-style: normal;
+      color: var(--gold-deep);
+    }
+
+    .lead {
+      font-size: 19px;
+      color: var(--ink-2);
+      max-width: 34em;
+      margin: 0 0 28px;
+    }
+
+    .hero-form {
+      display: flex;
+      gap: 10px;
+      max-width: 460px;
+    }
+
+    .hero-form input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    input,
+    select,
+    textarea {
+      font: inherit;
+      font-size: 15px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      width: 100%;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 2px solid var(--gold);
+      outline-offset: 1px;
+      border-color: transparent;
+    }
+
+    .fine {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .code {
+      background: var(--navy);
+      color: #e6e8f5;
+      border-radius: var(--radius);
+      padding: 22px 22px 24px;
+      font-family: var(--mono);
+      font-size: 13.5px;
+      line-height: 1.75;
+      box-shadow: 0 24px 48px -24px rgba(20, 26, 58, .45);
+      overflow-x: auto;
+    }
+
+    .code-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-family: var(--font);
+      font-size: 12px;
+      color: #9ea4c9;
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dots i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #2c3466;
+      display: block;
+    }
+
+    .k {
+      color: #f2a93b;
+    }
+
+    .s {
+      color: #9fe0b8;
+    }
+
+    .c {
+      color: #7f87b8;
+    }
+
+    .f {
+      color: #a9c4ff;
+    }
+
+    section {
+      padding: 72px 0;
+    }
+
+    .section-head {
+      max-width: 640px;
+      margin-bottom: 40px;
+    }
+
+    .eyebrow {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-deep);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    h2 {
+      font-size: clamp(28px, 3.4vw, 38px);
+      line-height: 1.15;
+      letter-spacing: -.02em;
+      margin: 8px 0 12px;
+    }
+
+    .section-head p {
+      color: var(--ink-2);
+      font-size: 17px;
+      margin: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .card h3 {
+      margin: 14px 0 6px;
+      font-size: 17px;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 15px;
+    }
+
+    .icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--gold-soft);
+      display: grid;
+      place-items: center;
+    }
+
+    .icon svg {
+      width: 22px;
+      height: 22px;
+      stroke: var(--gold-deep);
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .why {
+      background: var(--navy);
+      color: #fff;
+      border-radius: 24px;
+      padding: 56px;
+      display: grid;
+      grid-template-columns: .9fr 1.1fr;
+      gap: 48px;
+    }
+
+    .why h2 {
+      color: #fff;
+    }
+
+    .why .section-head p {
+      color: #c3c7e3;
+    }
+
+    .why-list {
+      display: grid;
+      gap: 22px;
+    }
+
+    .why-item {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 14px;
+    }
+
+    .why-item .num {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(242, 169, 59, .16);
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .why-item h3 {
+      margin: 4px 0 4px;
+      font-size: 17px;
+    }
+
+    .why-item p {
+      margin: 0;
+      color: #c3c7e3;
+      font-size: 15px;
+    }
+
+    .waitlist {
+      display: grid;
+      grid-template-columns: .85fr 1.15fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    .form-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 32px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    label .opt {
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .consent {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 14px;
+      color: var(--ink-2);
+      margin: 6px 0 20px;
+    }
+
+    .consent input {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      flex: none;
+      accent-color: var(--navy);
+    }
+
+    .error {
+      color: #b42318;
+      font-size: 13px;
+      margin-top: 6px;
+      display: none;
+    }
+
+    .error.show {
+      display: block;
+    }
+
+    .success {
+      display: none;
+      text-align: center;
+      padding: 24px 8px;
+    }
+
+    .success.show {
+      display: block;
+    }
+
+    .success .tick {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #e3f4e8;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 14px;
+    }
+
+    .success .tick svg {
+      width: 28px;
+      height: 28px;
+      stroke: #1f7a3d;
+      fill: none;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .faq {
+      max-width: 760px;
+    }
+
+    details {
+      border-bottom: 1px solid var(--line);
+      padding: 18px 0;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 17px;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      color: var(--gold-deep);
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    details[open] summary::after {
+      content: "–";
+    }
+
+    details p {
+      color: var(--ink-2);
+      margin: 10px 0 0;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 32px 0 48px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 880px) {
+
+      .hero,
+      .why,
+      .waitlist {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding-top: 56px;
+        gap: 40px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .why {
+        padding: 36px 24px;
+      }
+
+      .nav-links a:not(.btn) {
+        display: none;
+      }
+    }
+
+    @media (max-width: 560px) {
+
+      .grid,
+      .row {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-form {
+        flex-direction: column;
+      }
+
+      section {
+        padding: 56px 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="Koshbase home">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#141a3a" />
+          <path d="M9 11h14M9 16h14M9 21h14" stroke="#f2a93b" stroke-width="3" stroke-linecap="round" />
+        </svg>
+        Koshbase
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#why">Why Koshbase</a>
+        <a href="#faq">FAQ</a>
+        <a class="btn btn-dark" href="#waitlist">Join the waitlist</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="wrap hero">
+      <div>
+        <span class="pill"><span class="dot"></span>Now building · Early access waitlist open</span>
+        <h1>The open-source backend, <em>hosted in India.</em></h1>
+        <p class="lead">Koshbase gives your Flutter and web apps a Postgres database, login, instant APIs, realtime
+          updates and file storage. Your data stays in India, and you pay in rupees.</p>
+        <form class="hero-form" id="quick-form" novalidate>
+          <input type="email" id="quick-email" placeholder="you@example.com" aria-label="Email address"
+            autocomplete="email">
+          <button class="btn btn-gold" type="submit">Get early access</button>
+        </form>
+        <div class="error" id="quick-error">Enter a valid email address.</div>
+        <p class="fine">Free for early users. No spam, only Koshbase updates.</p>
+      </div>
+
+      <div class="code" aria-label="Example of the planned Koshbase Flutter SDK">
+        <div class="code-top"><span class="dots"><i></i><i></i><i></i></span><span>main.dart · planned SDK</span></div>
+        <span class="k">final</span> kosh = <span class="f">Koshbase</span>(
+        url: <span class="s">'https://myapp.koshbase.in'</span>,
+        key: <span class="s">'public-anon-key'</span>,
+        );
+
+        <span class="c">// Log in with phone OTP</span>
+        <span class="k">await</span> kosh.auth.<span class="f">signInWithOtp</span>(phone: <span class="s">'+91
+          98xxxxxx'</span>);
+
+        <span class="c">// Query your Postgres tables</span>
+        <span class="k">final</span> ponds = <span class="k">await</span> kosh
+        .<span class="f">from</span>(<span class="s">'ponds'</span>).<span class="f">select</span>().<span
+          class="f">eq</span>(<span class="s">'farm_id'</span>, 1);
+
+        <span class="c">// Live updates, as they happen</span>
+        kosh.<span class="f">channel</span>(<span class="s">'ponds'</span>).<span class="f">onInsert</span>((row) =&gt;
+        <span class="f">print</span>(row));
+      </div>
+    </div>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">What you get</div>
+          <h2>Everything your app needs behind the screen</h2>
+          <p>One project gives you a complete backend, so you can spend your time on the app itself.</p>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="icon"><svg viewBox="0 0 24 24">
+                <ellipse cx="12" cy="5" rx="8" ry="3" />
+                <path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5" />
+                <path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" />
+              </svg></div>
+            <h3>Postgres database</h3>
+            <p>A real PostgreSQL database with row-level security, so each user sees only their own data.</p>
+          </div>
+          <div class="card">
+            <div class="icon"><svg viewBox="0 0 24 24">
+                <rect x="5" y="11" width="14" height="10" rx="2" />
+                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+              </svg></div>
+            <h3>Login and auth</h3>
+            <p>Email, Google and Indian phone OTP login built in, with secure sessions out of the box.</p>
+          </div>
+          <div class="card">
+            <div class="icon"><svg viewBox="0 0 24 24">
+                <path d="M8 6 2 12l6 6M16 6l6 6-6 6" />
+              </svg></div>
+            <h3>Instant APIs</h3>
+            <p>Create a table and get a REST API for it straight away. No backend code to write.</p>
+          </div>
+          <div class="card">
+            <div class="icon"><svg viewBox="0 0 24 24">
+                <path d="M13 2 4 14h7l-1 8 9-12h-7z" />
+              </svg></div>
+            <h3>Realtime</h3>
+            <p>Listen to inserts, updates and deletes, and update your app the moment data changes.</p>
+          </div>
+          <div class="card">
+            <div class="icon"><svg viewBox="0 0 24 24">
+                <path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
+              </svg></div>
+            <h3>File storage</h3>
+            <p>Upload images and files with permission rules and automatic image resizing.</p>
+          </div>
+          <div class="card">
+            <div class="icon"><svg viewBox="0 0 24 24">
+                <circle cx="6" cy="6" r="2.5" />
+                <circle cx="18" cy="6" r="2.5" />
+                <circle cx="12" cy="18" r="2.5" />
+                <path d="M6 8.5v2a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-2M12 13.5v2" />
+              </svg></div>
+            <h3>Open source</h3>
+            <p>The core and SDKs will be open source. Use our cloud, or run Koshbase on your own servers.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="why" style="padding-top:24px">
+      <div class="wrap">
+        <div class="why">
+          <div class="section-head" style="margin:0">
+            <div class="eyebrow" style="color:var(--gold)">Why Koshbase</div>
+            <h2>Built for Indian developers, from day one</h2>
+            <p>Your app's data is valuable, so we keep it safe, close to home and easy to use.</p>
+          </div>
+          <div class="why-list">
+            <div class="why-item">
+              <div class="num">1</div>
+              <div>
+                <h3>Your data stays in India</h3>
+                <p>Every project runs in Indian data centres, which helps you meet DPDP Act expectations for your users.
+                </p>
+              </div>
+            </div>
+            <div class="why-item">
+              <div class="num">2</div>
+              <div>
+                <h3>Pay in rupees</h3>
+                <p>Plans in ₹ with UPI payments and proper GST invoices. No dollar bills or forex surprises.</p>
+              </div>
+            </div>
+            <div class="why-item">
+              <div class="num">3</div>
+              <div>
+                <h3>Flutter-first</h3>
+                <p>A first-class Flutter SDK with clear docs and examples, plus a JavaScript SDK for the web.</p>
+              </div>
+            </div>
+            <div class="why-item">
+              <div class="num">4</div>
+              <div>
+                <h3>Support in your time zone</h3>
+                <p>Help during Indian working hours from the people who build the product.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="waitlist">
+      <div class="wrap waitlist">
+        <div class="section-head">
+          <div class="eyebrow">Early access</div>
+          <h2>Join the waitlist</h2>
+          <p>Waitlist members get early access, a free plan during the pilot, and a direct line to shape what we build.
+            The questions are optional, but your answers help us build the right thing.</p>
+        </div>
+
+        <div class="form-card">
+          <form id="waitlist-form" novalidate>
+            <div class="field">
+              <label for="email">Email address</label>
+              <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+              <div class="error" id="email-error">Enter a valid email address.</div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="role">You are a <span class="opt">(optional)</span></label>
+                <select id="role" name="role">
+                  <option value="">Choose one</option>
+                  <option>Student</option>
+                  <option>Freelance developer</option>
+                  <option>Developer at a startup</option>
+                  <option>Developer at an agency</option>
+                  <option>Developer at a larger company</option>
+                  <option>Founder</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="stack">You build with <span class="opt">(optional)</span></label>
+                <select id="stack" name="stack">
+                  <option value="">Choose one</option>
+                  <option>Flutter</option>
+                  <option>React / Next.js</option>
+                  <option>React Native</option>
+                  <option>Native Android / iOS</option>
+                  <option>Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="backend">Backend you use today <span class="opt">(optional)</span></label>
+              <select id="backend" name="backend">
+                <option value="">Choose one</option>
+                <option>Firebase</option>
+                <option>A hosted Postgres / BaaS service</option>
+                <option>My own backend (Node, Django, Laravel…)</option>
+                <option>None yet</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pain">What frustrates you most about it? <span class="opt">(optional)</span></label>
+              <textarea id="pain" name="pain" rows="3"
+                placeholder="Cost in dollars, setup, data location, support…"></textarea>
+            </div>
+            <label class="consent">
+              <input type="checkbox" id="consent" name="consent" value="yes">
+              <span>I agree that Koshbase can email me about early access and product updates. I can unsubscribe at any
+                time.</span>
+            </label>
+            <div class="error" id="consent-error" style="margin-top:-12px;margin-bottom:14px">Please tick the box so we
+              can email you.</div>
+            <button class="btn btn-dark" type="submit" id="submit-btn" style="width:100%">Join the waitlist</button>
+            <div class="error" id="send-error" style="text-align:center">Something went wrong. Please try again in a
+              moment.</div>
+          </form>
+          <div class="success" id="success" role="status">
+            <div class="tick"><svg viewBox="0 0 24 24">
+                <path d="M5 12.5 10 17l9-10" />
+              </svg></div>
+            <h3 style="margin:0 0 6px">You're on the list</h3>
+            <p style="margin:0;color:var(--ink-2)">Thank you. We'll email you when early access opens.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" style="padding-top:24px">
+      <div class="wrap faq">
+        <div class="section-head">
+          <div class="eyebrow">Questions</div>
+          <h2>Frequently asked</h2>
+        </div>
+        <details>
+          <summary>Can I use Koshbase today?</summary>
+          <p>Not yet. We're building it now. Waitlist members will be first to try it in the pilot, before the public
+            launch.</p>
+        </details>
+        <details>
+          <summary>Will there be a free plan?</summary>
+          <p>Yes. A free plan for small projects and learning, plus paid plans in rupees for production apps.</p>
+        </details>
+        <details>
+          <summary>Is it really open source?</summary>
+          <p>Yes. The core services and the Flutter and JavaScript SDKs will be published openly, so you can read the
+            code and even run Koshbase on your own servers.</p>
+        </details>
+        <details>
+          <summary>Where is my data stored?</summary>
+          <p>In data centres located in India, with encrypted backups kept in a second Indian city.</p>
+        </details>
+        <details>
+          <summary>I'm a student. Can I join?</summary>
+          <p>Absolutely. Students and hobby projects are very welcome on the free plan.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <span>© 2026 Koshbase. Made in India.</span>
+      <a href="#waitlist">Join the waitlist</a>
+    </div>
+  </footer>
+
+  <script>
+    // Paste your form endpoint here (see the setup notes). Until you do, sign-ups are only logged in the browser console.
+    const FORM_ENDPOINT = "https://formspree.io/f/xaejdjak";
+
+    const isEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+    const form = document.getElementById("waitlist-form");
+    const emailInput = document.getElementById("email");
+
+    document.getElementById("quick-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const v = document.getElementById("quick-email").value;
+      const err = document.getElementById("quick-error");
+      if (!isEmail(v)) { err.classList.add("show"); return; }
+      err.classList.remove("show");
+      emailInput.value = v.trim();
+      document.getElementById("waitlist").scrollIntoView({ behavior: "smooth" });
+      setTimeout(() => document.getElementById("role").focus({ preventScroll: true }), 500);
+    });
+    document.getElementById("quick-email").addEventListener("input", () => document.getElementById("quick-error").classList.remove("show"));
+    emailInput.addEventListener("input", () => document.getElementById("email-error").classList.remove("show"));
+    document.getElementById("consent").addEventListener("change", () => document.getElementById("consent-error").classList.remove("show"));
+
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      let ok = true;
+      if (!isEmail(emailInput.value)) { document.getElementById("email-error").classList.add("show"); ok = false; }
+      if (!document.getElementById("consent").checked) { document.getElementById("consent-error").classList.add("show"); ok = false; }
+      if (!ok) return;
+
+      const btn = document.getElementById("submit-btn");
+      const sendErr = document.getElementById("send-error");
+      sendErr.classList.remove("show");
+      btn.disabled = true; btn.textContent = "Joining…";
+
+      const data = Object.fromEntries(new FormData(form).entries());
+      data.source = "koshbase.com waitlist";
+
+      try {
+        if (FORM_ENDPOINT.includes("YOUR_FORM_ID")) {
+          console.log("Waitlist sign-up (no endpoint set yet):", data);
+        } else {
+          const res = await fetch(FORM_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify(data)
+          });
+          if (!res.ok) throw new Error("Request failed");
+        }
+        form.style.display = "none";
+        document.getElementById("success").classList.add("show");
+      } catch (err) {
+        sendErr.classList.add("show");
+        btn.disabled = false; btn.textContent = "Join the waitlist";
+      }
+    });
+  </script>
+</body>
+
+</html>
